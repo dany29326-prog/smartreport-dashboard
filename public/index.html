@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartReport — Dashboard Keuangan</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #64748b;
+    --income: #16a34a;
+    --income-bg: #dcfce7;
+    --expense: #dc2626;
+    --expense-bg: #fee2e2;
+    --accent: #2563eb;
+    --accent-bg: #dbeafe;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.1);
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ===== HEADER ===== */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    box-shadow: var(--shadow);
+  }
+  .header-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 20px;
+  }
+  .brand h1 { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand small { display: block; font-size: 12px; color: var(--text-muted); font-weight: 400; }
+  .badge-readonly {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--accent-bg); color: var(--accent);
+    font-size: 12px; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px;
+  }
+  .badge-readonly::before { content: "👁"; font-size: 13px; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+    font-family: inherit;
+  }
+  .btn:hover { background: var(--surface-2); border-color: #cbd5e1; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  /* ===== CONTAINER ===== */
+  .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+  /* ===== LOGIN ===== */
+  .login-screen {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    padding: 32px;
+    width: 100%;
+    max-width: 400px;
+  }
+  .login-card h2 {
+    font-size: 20px; font-weight: 700;
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .login-card p {
+    font-size: 13px; color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+  .login-card input[type="password"] {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    font-family: inherit;
+    margin-bottom: 12px;
+  }
+  .login-card input[type="password"]:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+  .login-card .btn-primary { width: 100%; justify-content: center; padding: 12px 14px; }
+  .login-error {
+    color: var(--expense);
+    font-size: 12px;
+    margin-top: 10px;
+    min-height: 16px;
+  }
+
+  /* ===== PERIOD SELECTOR ===== */
+  .period-bar {
+    display: flex; gap: 8px; margin-bottom: 20px;
+    flex-wrap: wrap; align-items: center;
+  }
+  .period-bar label {
+    font-size: 13px; color: var(--text-muted);
+    font-weight: 500; margin-right: 4px;
+  }
+  .period-btn {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+    font-family: inherit;
+  }
+  .period-btn:hover { background: var(--surface-2); }
+  .period-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ===== SUMMARY CARDS ===== */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    transition: box-shadow 0.2s;
+  }
+  .summary-card:hover { box-shadow: var(--shadow-lg); }
+  .summary-card .label {
+    font-size: 13px; color: var(--text-muted);
+    font-weight: 500; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .summary-card .value {
+    font-size: 26px; font-weight: 700;
+    letter-spacing: -0.02em; line-height: 1.2;
+  }
+  .summary-card.income .value { color: var(--income); }
+  .summary-card.expense .value { color: var(--expense); }
+  .summary-card.balance .value { color: var(--text); }
+  .summary-card .sub {
+    font-size: 12px; color: var(--text-muted); margin-top: 6px;
+  }
+
+  /* ===== CHART GRID ===== */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    font-size: 15px; font-weight: 700;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2 .icon { font-size: 16px; }
+
+  /* ===== SVG CHART ===== */
+  .chart-wrap { width: 100%; overflow-x: auto; }
+  .chart-svg { display: block; width: 100%; height: auto; }
+  .chart-empty {
+    text-align: center; padding: 32px 16px;
+    color: var(--text-muted); font-size: 13px;
+  }
+
+  /* ===== AVERAGE STATS ===== */
+  .avg-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .avg-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    text-align: center;
+  }
+  .avg-item .label {
+    font-size: 11px; color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.05em;
+    font-weight: 600; margin-bottom: 4px;
+  }
+  .avg-item .value { font-size: 16px; font-weight: 700; color: var(--text); }
+
+  /* ===== TABLE ===== */
+  .table-toolbar {
+    display: flex; gap: 12px; margin-bottom: 16px;
+    flex-wrap: wrap; align-items: center;
+  }
+  .search-input, .filter-select {
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: inherit;
+    background: var(--surface);
+    color: var(--text);
+  }
+  .search-input { flex: 1; min-width: 180px; }
+  .search-input:focus, .filter-select:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+  .table-count {
+    font-size: 12px; color: var(--text-muted); margin-left: auto;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead { background: var(--surface-2); }
+  th {
+    text-align: left; padding: 10px 12px;
+    font-weight: 600; font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase; letter-spacing: 0.03em;
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface-2); }
+
+  .pill {
+    display: inline-block; padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .pill-income { background: var(--income-bg); color: var(--income); }
+  .pill-expense { background: var(--expense-bg); color: var(--expense); }
+  .amount-income { color: var(--income); font-weight: 600; white-space: nowrap; }
+  .amount-expense { color: var(--expense); font-weight: 600; white-space: nowrap; }
+  .desc-cell { color: var(--text-muted); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty-row td { text-align: center; padding: 32px; color: var(--text-muted); }
+
+  /* ===== MOBILE CARD LIST ===== */
+  .tx-cards { display: none; }
+  .tx-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .tx-card-head {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 4px;
+  }
+  .tx-card-cat { font-weight: 600; font-size: 14px; }
+  .tx-card-date { font-size: 12px; color: var(--text-muted); }
+  .tx-card-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .tx-card-amount { font-size: 15px; font-weight: 700; margin-top: 4px; }
+
+  /* ===== LOADING ===== */
+  .loading-overlay {
+    position: fixed; inset: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .loading-overlay.active { opacity: 1; pointer-events: auto; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== TOAST ===== */
+  .toast-container {
+    position: fixed; bottom: 20px; right: 20px;
+    z-index: 200;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .toast {
+    background: var(--text); color: #fff;
+    padding: 12px 16px;
+    border-radius: var(--radius-sm);
+    font-size: 13px; font-weight: 500;
+    box-shadow: var(--shadow-lg);
+    animation: slideIn 0.2s ease-out;
+    max-width: 320px;
+  }
+  .toast.error { background: var(--expense); }
+  .toast.success { background: var(--income); }
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  /* ===== FOOTER ===== */
+  .footer {
+    text-align: center; padding: 24px;
+    color: var(--text-muted); font-size: 12px;
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 900px) {
+    .summary-grid { grid-template-columns: 1fr; }
+    .chart-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 640px) {
+    .container { padding: 16px; }
+    .header { padding: 12px 16px; }
+    .brand h1 { font-size: 16px; }
+    .summary-card .value { font-size: 22px; }
+    .table-wrap { display: none; }
+    .tx-cards { display: block; }
+    .avg-grid { grid-template-columns: 1fr; }
+    .header-actions { width: 100%; justify-content: space-between; }
+    .table-toolbar { flex-direction: column; align-items: stretch; }
+    .table-count { margin-left: 0; text-align: right; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-card">
+    <h2>🔐 Masuk Dashboard</h2>
+    <p>Masukkan password untuk melihat laporan keuangan.</p>
+    <form id="loginForm" autocomplete="off">
+      <input type="password" id="loginPassword" placeholder="Password" autocomplete="current-password" required>
+      <button type="submit" class="btn btn-primary" id="loginBtn">Masuk</button>
+      <div class="login-error" id="loginError"></div>
+    </form>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD (hidden until login) ===== -->
+<div id="appRoot" style="display:none;">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">💼</div>
+        <div>
+          <h1>SmartReport</h1>
+          <small>Dashboard Keuangan</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="badge-readonly">Mode Baca Saja</span>
+        <button class="btn btn-sm" id="btnRefresh" title="Muat ulang data">🔄 Refresh</button>
+        <button class="btn btn-sm" id="btnLogout" title="Keluar">🚪 Keluar</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- LOADING -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+  </div>
+
+  <!-- MAIN -->
+  <main class="container">
+
+    <!-- Period Selector -->
+    <div class="period-bar">
+      <label>Periode:</label>
+      <button class="period-btn active" data-period="all">Semua</button>
+      <button class="period-btn" data-period="day">Hari Ini</button>
+      <button class="period-btn" data-period="week">Minggu Ini</button>
+      <button class="period-btn" data-period="month">Bulan Ini</button>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+      <div class="summary-card balance">
+        <div class="label">💰 Saldo</div>
+        <div class="value" id="sumBalance">Rp0</div>
+        <div class="sub" id="sumBalanceSub">—</div>
+      </div>
+      <div class="summary-card income">
+        <div class="label">📈 Pemasukan</div>
+        <div class="value" id="sumIncome">Rp0</div>
+        <div class="sub" id="sumIncomeSub">—</div>
+      </div>
+      <div class="summary-card expense">
+        <div class="label">📉 Pengeluaran</div>
+        <div class="value" id="sumExpense">Rp0</div>
+        <div class="sub" id="sumExpenseSub">—</div>
+      </div>
+    </div>
+
+    <!-- Charts -->
+    <div class="chart-grid">
+      <div class="card">
+        <h2><span class="icon">📊</span> Saldo per Kategori</h2>
+        <div class="chart-wrap" id="chartBalance"></div>
+      </div>
+      <div class="card">
+        <h2><span class="icon">🏆</span> Pengeluaran Terbesar</h2>
+        <div class="chart-wrap" id="chartTopExpense"></div>
+      </div>
+    </div>
+
+    <!-- Average Stats -->
+    <div class="card" id="averageCard" style="margin-bottom: 24px; display: none;">
+      <h2><span class="icon">📈</span> Rata-rata Pengeluaran</h2>
+      <div class="avg-grid">
+        <div class="avg-item">
+          <div class="label">Per Hari</div>
+          <div class="value" id="avgDay">Rp0</div>
+        </div>
+        <div class="avg-item">
+          <div class="label">Per Minggu</div>
+          <div class="value" id="avgWeek">Rp0</div>
+        </div>
+        <div class="avg-item">
+          <div class="label">Per Bulan</div>
+          <div class="value" id="avgMonth">Rp0</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transactions -->
+    <div class="card">
+      <h2><span class="icon">📋</span> Daftar Transaksi</h2>
+
+      <div class="table-toolbar">
+        <input type="text" class="search-input" id="searchInput" placeholder="Cari kategori atau deskripsi...">
+        <select class="filter-select" id="categoryFilter">
+          <option value="">Semua Kategori</option>
+        </select>
+        <span class="table-count" id="tableCount">0 transaksi</span>
+        <button class="btn btn-sm" id="btnExportCsv" title="Ekspor CSV">⬇️ CSV</button>
+        <button class="btn btn-sm" id="btnExportJson" title="Ekspor JSON">⬇️ JSON</button>
+      </div>
+
+      <!-- Desktop table -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Kategori</th>
+              <th>Tipe</th>
+              <th style="text-align:right;">Nominal</th>
+              <th>Deskripsi</th>
+            </tr>
+          </thead>
+          <tbody id="txTableBody">
+            <tr class="empty-row"><td colspan="5">Memuat data...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Mobile cards -->
+      <div class="tx-cards" id="txCards"></div>
+    </div>
+
+  </main>
+
+  <footer class="footer">
+    SmartReport — Dashboard Keuangan · Mode Baca Saja
+  </footer>
+
+</div>
+
+<!-- TOAST -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== STATE =====
+  var state = {
+    period: 'all',
+    data: null,
+    search: '',
+    categoryFilter: '',
+    password: ''
+  };
+
+  var SESSION_KEY = 'smartreport_password';
+
+  // ===== DOM HELPERS =====
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  // ===== FORMATTERS =====
+  function formatRupiah(n) {
+    var num = Number(n) || 0;
+    return 'Rp' + num.toLocaleString('id-ID');
+  }
+  function formatDate(iso) {
+    if (!iso) return '-';
+    var parts = String(iso).split('-');
+    if (parts.length !== 3) return iso;
+    var d = new Date(parts[0], parts[1] - 1, parts[2]);
+    if (isNaN(d.getTime())) return iso;
+    var bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+                 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    return d.getDate() + ' ' + bulan[d.getMonth()] + ' ' + d.getFullYear();
+  }
+
+  // ===== TOAST =====
+  function showToast(msg, type) {
+    var c = $('toastContainer');
+    var t = el('div', 'toast' + (type ? ' ' + type : ''), msg);
+    c.appendChild(t);
+    setTimeout(function() {
+      t.style.opacity = '0';
+      t.style.transition = 'opacity 0.3s';
+      setTimeout(function() { if (t.parentNode) t.parentNode.removeChild(t); }, 300);
+    }, 3200);
+  }
+
+  // ===== LOADING =====
+  function setLoading(on) {
+    $('loadingOverlay').classList.toggle('active', !!on);
+  }
+
+  // ===== LOGIN / LOGOUT =====
+  function showLogin(errorMsg) {
+    $('loginScreen').style.display = 'flex';
+    $('appRoot').style.display = 'none';
+    $('loginError').textContent = errorMsg || '';
+    $('loginPassword').value = '';
+    $('loginPassword').focus();
+  }
+
+  function showApp() {
+    $('loginScreen').style.display = 'none';
+    $('appRoot').style.display = 'block';
+  }
+
+  function savePassword(pw) {
+    state.password = pw;
+    try { sessionStorage.setItem(SESSION_KEY, pw); } catch (e) {}
+  }
+
+  function loadPassword() {
+    try { return sessionStorage.getItem(SESSION_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function clearPassword() {
+    state.password = '';
+    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  function handleAuthFailure() {
+    clearPassword();
+    showLogin('Password salah atau sesi berakhir. Silakan masuk lagi.');
+  }
+
+  // ===== FETCH DATA (via Netlify Function) =====
+  function loadData(period) {
+    if (!state.password) {
+      showLogin();
+      return;
+    }
+    setLoading(true);
+    var url = '/.netlify/functions/data?period=' + encodeURIComponent(period || state.period);
+    fetch(url, {
+      method: 'GET',
+      headers: {
+        'x-dashboard-password': state.password,
+        'Accept': 'application/json'
+      },
+      cache: 'no-store'
+    })
+    .then(function(res) {
+      return res.json().catch(function() { return null; }).then(function(body) {
+        return { status: res.status, body: body };
+      });
+    })
+    .then(function(result) {
+      setLoading(false);
+      if (result.status === 401) {
+        handleAuthFailure();
+        return;
+      }
+      if (!result.body || result.body.ok !== true) {
+        var msg = (result.body && (result.body.message || result.body.error)) || 'Gagal memuat data.';
+        showToast('Gagal memuat data: ' + msg, 'error');
+        return;
+      }
+      state.data = result.body.data;
+      state.period = (result.body.data && result.body.data.period) || period || 'all';
+      renderAll();
+    })
+    .catch(function(err) {
+      setLoading(false);
+      showToast('Gagal memuat data: ' + (err && err.message ? err.message : err), 'error');
+    });
+  }
+
+  // ===== RENDER ALL =====
+  function renderAll() {
+    renderSummary();
+    renderCharts();
+    renderAverage();
+    renderCategoryFilter();
+    renderTransactions();
+  }
+
+  // ===== SUMMARY =====
+  function renderSummary() {
+    var d = state.data;
+    if (!d) return;
+    var s = d.summary || { income: 0, expense: 0, balance: 0 };
+    $('sumBalance').textContent = formatRupiah(s.balance);
+    $('sumIncome').textContent = formatRupiah(s.income);
+    $('sumExpense').textContent = formatRupiah(s.expense);
+
+    var rows = d.rows || [];
+    var totalTx = rows.length;
+    var incomeCount = 0;
+    var expenseCount = 0;
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i].type === 'income') incomeCount++;
+      else if (rows[i].type === 'expense') expenseCount++;
+    }
+
+    $('sumBalanceSub').textContent = totalTx + ' transaksi';
+    $('sumIncomeSub').textContent = incomeCount + ' transaksi pemasukan';
+    $('sumExpenseSub').textContent = expenseCount + ' transaksi pengeluaran';
+  }
+
+  // ===== CHARTS (SVG native) =====
+  function renderCharts() {
+    renderBalanceChart();
+    renderTopExpenseChart();
+  }
+
+  function renderBalanceChart() {
+    var wrap = $('chartBalance');
+    wrap.innerHTML = '';
+    var items = (state.data && state.data.categoryBalance) || [];
+    if (items.length === 0) {
+      wrap.appendChild(el('div', 'chart-empty', 'Belum ada data saldo per kategori.'));
+      return;
+    }
+    var sorted = items.slice().sort(function(a, b) {
+      return Math.abs(b.balance) - Math.abs(a.balance);
+    }).slice(0, 8);
+
+    var maxAbs = Math.max.apply(null, sorted.map(function(i) { return Math.abs(i.balance); })) || 1;
+    var rowH = 32;
+    var labelW = 140;
+    var valueW = 130;
+    var chartW = 560;
+    var barAreaW = chartW - labelW - valueW;
+    var svgH = sorted.length * rowH + 10;
+
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + chartW + ' ' + svgH);
+    svg.setAttribute('class', 'chart-svg');
+    svg.setAttribute('preserveAspectRatio', 'xMinYMin meet');
+
+    sorted.forEach(function(item, idx) {
+      var y = idx * rowH + 6;
+      var barW = Math.max(2, (Math.abs(item.balance) / maxAbs) * barAreaW);
+      var isPos = item.balance >= 0;
+
+      var label = document.createElementNS(svgNS, 'text');
+      label.setAttribute('x', 0);
+      label.setAttribute('y', y + 18);
+      label.setAttribute('font-size', '12');
+      label.setAttribute('fill', '#334155');
+      label.setAttribute('font-family', 'inherit');
+      var catText = item.category || 'Uncategorized';
+      if (catText.length > 18) catText = catText.substring(0, 17) + '…';
+      label.textContent = catText;
+      svg.appendChild(label);
+
+      var bg = document.createElementNS(svgNS, 'rect');
+      bg.setAttribute('x', labelW);
+      bg.setAttribute('y', y + 4);
+      bg.setAttribute('width', barAreaW);
+      bg.setAttribute('height', 20);
+      bg.setAttribute('rx', 4);
+      bg.setAttribute('fill', '#f1f5f9');
+      svg.appendChild(bg);
+
+      var bar = document.createElementNS(svgNS, 'rect');
+      bar.setAttribute('x', isPos ? labelW : labelW + barAreaW - barW);
+      bar.setAttribute('y', y + 4);
+      bar.setAttribute('width', barW);
+      bar.setAttribute('height', 20);
+      bar.setAttribute('rx', 4);
+      bar.setAttribute('fill', isPos ? '#16a34a' : '#dc2626');
+      svg.appendChild(bar);
+
+      var val = document.createElementNS(svgNS, 'text');
+      val.setAttribute('x', chartW);
+      val.setAttribute('y', y + 18);
+      val.setAttribute('text-anchor', 'end');
+      val.setAttribute('font-size', '12');
+      val.setAttribute('font-weight', '600');
+      val.setAttribute('fill', isPos ? '#16a34a' : '#dc2626');
+      val.setAttribute('font-family', 'inherit');
+      val.textContent = formatRupiah(item.balance);
+      svg.appendChild(val);
+    });
+
+    wrap.appendChild(svg);
+  }
+
+  function renderTopExpenseChart() {
+    var wrap = $('chartTopExpense');
+    wrap.innerHTML = '';
+    var items = (state.data && state.data.topExpense) || [];
+    if (items.length === 0) {
+      wrap.appendChild(el('div', 'chart-empty', 'Belum ada data pengeluaran.'));
+      return;
+    }
+
+    var maxVal = Math.max.apply(null, items.map(function(i) { return i.amount; })) || 1;
+    var rowH = 32;
+    var labelW = 140;
+    var valueW = 130;
+    var chartW = 560;
+    var barAreaW = chartW - labelW - valueW;
+    var svgH = items.length * rowH + 10;
+
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('viewBox', '0 0 ' + chartW + ' ' + svgH);
+    svg.setAttribute('class', 'chart-svg');
+    svg.setAttribute('preserveAspectRatio', 'xMinYMin meet');
+
+    items.forEach(function(item, idx) {
+      var y = idx * rowH + 6;
+      var barW = Math.max(2, (item.amount / maxVal) * barAreaW);
+
+      var label = document.createElementNS(svgNS, 'text');
+      label.setAttribute('x', 0);
+      label.setAttribute('y', y + 18);
+      label.setAttribute('font-size', '12');
+      label.setAttribute('fill', '#334155');
+      label.setAttribute('font-family', 'inherit');
+      var catText = item.category || 'Uncategorized';
+      if (catText.length > 18) catText = catText.substring(0, 17) + '…';
+      label.textContent = (idx + 1) + '. ' + catText;
+      svg.appendChild(label);
+
+      var bg = document.createElementNS(svgNS, 'rect');
+      bg.setAttribute('x', labelW);
+      bg.setAttribute('y', y + 4);
+      bg.setAttribute('width', barAreaW);
+      bg.setAttribute('height', 20);
+      bg.setAttribute('rx', 4);
+      bg.setAttribute('fill', '#f1f5f9');
+      svg.appendChild(bg);
+
+      var bar = document.createElementNS(svgNS, 'rect');
+      bar.setAttribute('x', labelW);
+      bar.setAttribute('y', y + 4);
+      bar.setAttribute('width', barW);
+      bar.setAttribute('height', 20);
+      bar.setAttribute('rx', 4);
+      bar.setAttribute('fill', '#f59e0b');
+      svg.appendChild(bar);
+
+      var val = document.createElementNS(svgNS, 'text');
+      val.setAttribute('x', chartW);
+      val.setAttribute('y', y + 18);
+      val.setAttribute('text-anchor', 'end');
+      val.setAttribute('font-size', '12');
+      val.setAttribute('font-weight', '600');
+      val.setAttribute('fill', '#b45309');
+      val.setAttribute('font-family', 'inherit');
+      val.textContent = formatRupiah(item.amount);
+      svg.appendChild(val);
+    });
+
+    wrap.appendChild(svg);
+  }
+
+  // ===== AVERAGE =====
+  function renderAverage() {
+    var card = $('averageCard');
+    var avg = state.data && state.data.average;
+    if (!avg) {
+      card.style.display = 'none';
+      return;
+    }
+    card.style.display = 'block';
+    $('avgDay').textContent = formatRupiah(avg.perDay);
+    $('avgWeek').textContent = formatRupiah(avg.perWeek);
+    $('avgMonth').textContent = formatRupiah(avg.perMonth);
+  }
+
+  // ===== CATEGORY FILTER =====
+  function renderCategoryFilter() {
+    var sel = $('categoryFilter');
+    var current = state.categoryFilter;
+    sel.innerHTML = '';
+    sel.appendChild(el('option', null, 'Semua Kategori')).value = '';
+    var cats = (state.data && state.data.categories) || [];
+    cats.forEach(function(c) {
+      var opt = el('option', null, c);
+      opt.value = c;
+      sel.appendChild(opt);
+    });
+    sel.value = current || '';
+  }
+
+  // ===== TRANSACTIONS =====
+  function getFilteredRows() {
+    var rows = (state.data && state.data.rows) || [];
+    var q = state.search.trim().toLowerCase();
+    var cat = state.categoryFilter;
+    return rows.filter(function(r) {
+      if (cat && r.category !== cat) return false;
+      if (q) {
+        var hay = (r.category + ' ' + r.description).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderTransactions() {
+    var rows = getFilteredRows();
+    $('tableCount').textContent = rows.length + ' transaksi';
+
+    var tbody = $('txTableBody');
+    tbody.innerHTML = '';
+    if (rows.length === 0) {
+      var tr = el('tr', 'empty-row');
+      var td = el('td', null, 'Tidak ada transaksi.');
+      td.setAttribute('colspan', '5');
+      tr.appendChild(td);
+      tbody.appendChild(tr);
+    } else {
+      rows.forEach(function(r) {
+        var tr = document.createElement('tr');
+        tr.appendChild(el('td', null, formatDate(r.date)));
+        tr.appendChild(el('td', null, r.category));
+        var tdType = document.createElement('td');
+        var pill = el('span', 'pill ' + (r.type === 'income' ? 'pill-income' : 'pill-expense'),
+                      r.type === 'income' ? 'Pemasukan' : 'Pengeluaran');
+        tdType.appendChild(pill);
+        tr.appendChild(tdType);
+        var tdAmt = document.createElement('td');
+        tdAmt.style.textAlign = 'right';
+        tdAmt.className = r.type === 'income' ? 'amount-income' : 'amount-expense';
+        tdAmt.textContent = (r.type === 'income' ? '+' : '-') + formatRupiah(r.amount);
+        tr.appendChild(tdAmt);
+        var tdDesc = el('td', 'desc-cell', r.description || '-');
+        tdDesc.title = r.description || '';
+        tr.appendChild(tdDesc);
+        tbody.appendChild(tr);
+      });
+    }
+
+    var cards = $('txCards');
+    cards.innerHTML = '';
+    if (rows.length === 0) {
+      cards.appendChild(el('div', 'chart-empty', 'Tidak ada transaksi.'));
+    } else {
+      rows.forEach(function(r) {
+        var c = el('div', 'tx-card');
+        var head = el('div', 'tx-card-head');
+        head.appendChild(el('div', 'tx-card-cat', r.category));
+        head.appendChild(el('div', 'tx-card-date', formatDate(r.date)));
+        c.appendChild(head);
+        if (r.description) {
+          c.appendChild(el('div', 'tx-card-desc', r.description));
+        }
+        var amt = el('div', 'tx-card-amount ' + (r.type === 'income' ? 'amount-income' : 'amount-expense'),
+                     (r.type === 'income' ? '+' : '-') + formatRupiah(r.amount));
+        c.appendChild(amt);
+        cards.appendChild(c);
+      });
+    }
+  }
+
+  // ===== EXPORT =====
+  function downloadBlob(content, filename, mime) {
+    var blob = new Blob([content], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function() {
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 100);
+  }
+
+  function csvEscape(v) {
+    var s = String(v == null ? '' : v);
+    if (/[",\n\r]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportCsv() {
+    var rows = getFilteredRows();
+    if (rows.length === 0) { showToast('Tidak ada data untuk diekspor.', 'error'); return; }
+    var lines = ['Tanggal,Kategori,Tipe,Income,Expense,Deskripsi'];
+    rows.forEach(function(r) {
+      lines.push([
+        csvEscape(r.date),
+        csvEscape(r.category),
+        r.type === 'income' ? 'Pemasukan' : 'Pengeluaran',
+        r.income,
+        r.expense,
+        csvEscape(r.description)
+      ].join(','));
+    });
+    var today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    downloadBlob(lines.join('\n'), 'smartreport_' + today + '.csv', 'text/csv;charset=utf-8');
+    showToast('CSV berhasil diunduh.', 'success');
+  }
+
+  function exportJson() {
+    var rows = getFilteredRows();
+    if (rows.length === 0) { showToast('Tidak ada data untuk diekspor.', 'error'); return; }
+    var payload = {
+      exportedAt: new Date().toISOString(),
+      period: state.period,
+      summary: state.data.summary,
+      transactions: rows.map(function(r) {
+        return {
+          date: r.date,
+          category: r.category,
+          type: r.type,
+          income: r.income,
+          expense: r.expense,
+          description: r.description
+        };
+      })
+    };
+    var today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    downloadBlob(JSON.stringify(payload, null, 2), 'smartreport_' + today + '.json', 'application/json');
+    showToast('JSON berhasil diunduh.', 'success');
+  }
+
+  // ===== EVENT LISTENERS =====
+  function bindEvents() {
+    // Login form
+    $('loginForm').addEventListener('submit', function(ev) {
+      ev.preventDefault();
+      var pw = $('loginPassword').value;
+      if (!pw) return;
+      savePassword(pw);
+      $('loginError').textContent = '';
+      showApp();
+      loadData('all');
+    });
+
+    // Logout
+    $('btnLogout').addEventListener('click', function() {
+      clearPassword();
+      state.data = null;
+      showLogin();
+    });
+
+    // Period buttons
+    document.querySelectorAll('.period-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.period-btn').forEach(function(b) {
+          b.classList.remove('active');
+        });
+        btn.classList.add('active');
+        var p = btn.getAttribute('data-period');
+        loadData(p);
+      });
+    });
+
+    // Refresh
+    $('btnRefresh').addEventListener('click', function() {
+      loadData(state.period);
+    });
+
+    // Search
+    $('searchInput').addEventListener('input', function(e) {
+      state.search = e.target.value;
+      renderTransactions();
+    });
+
+    // Category filter
+    $('categoryFilter').addEventListener('change', function(e) {
+      state.categoryFilter = e.target.value;
+      renderTransactions();
+    });
+
+    // Export
+    $('btnExportCsv').addEventListener('click', exportCsv);
+    $('btnExportJson').addEventListener('click', exportJson);
+  }
+
+  // ===== INIT =====
+  function init() {
+    bindEvents();
+    var saved = loadPassword();
+    if (saved) {
+      state.password = saved;
+      showApp();
+      loadData('all');
+    } else {
+      showLogin();
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
