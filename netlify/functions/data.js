@@ -1,16 +1,13 @@
 // Netlify Function: proxy ke Google Apps Script (GAS) read-only API.
 // Env yang wajib di-set di Netlify:
-//   GAS_URL            = URL deployment /exec Apps Script
-//   API_KEY            = sama dengan Script Property API_KEY di Apps Script
-//   DASHBOARD_PASSWORD = password untuk login dashboard
+//   GAS_URL = URL deployment /exec Apps Script
+//   API_KEY = sama dengan Script Property API_KEY di Apps Script
 //
 // Request dari browser:
 //   GET /.netlify/functions/data?period=all|day|week|month
-//   Header: x-dashboard-password: <password>
 //
 // Response:
 //   200 { ok:true, data:{...} }
-//   401 { ok:false, error:"unauthorized" }
 //   502 { ok:false, error:"<pesan jelas>" }
 
 'use strict';
@@ -32,27 +29,19 @@ exports.handler = async function (event) {
   try {
     const GAS_URL = process.env.GAS_URL;
     const API_KEY = process.env.API_KEY;
-    const DASHBOARD_PASSWORD = process.env.DASHBOARD_PASSWORD;
 
-    // Env wajib
-    if (!GAS_URL || !API_KEY || !DASHBOARD_PASSWORD) {
+    // Env wajib (DASHBOARD_PASSWORD tidak lagi diwajibkan)
+    if (!GAS_URL || !API_KEY) {
       return jsonResponse(500, {
         ok: false,
         error: 'server_misconfigured',
-        message: 'Env GAS_URL / API_KEY / DASHBOARD_PASSWORD belum di-set di Netlify.'
+        message: 'Env GAS_URL / API_KEY belum di-set di Netlify.'
       });
     }
 
-    // Verifikasi password dari header
-    const headers = event.headers || {};
-    const provided =
-      headers['x-dashboard-password'] ||
-      headers['X-Dashboard-Password'] ||
-      '';
-
-    if (!provided || provided !== DASHBOARD_PASSWORD) {
-      return jsonResponse(401, { ok: false, error: 'unauthorized' });
-    }
+    // Verifikasi password DIMATIKAN — dashboard bisa diakses publik
+    // (kalau nanti mau aktifkan lagi, tambahkan DASHBOARD_PASSWORD di env
+    //  dan kembalikan pengecekan header x-dashboard-password di sini)
 
     // Period
     const qs = event.queryStringParameters || {};
