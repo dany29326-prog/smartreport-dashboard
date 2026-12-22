@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dasboard Keuangan — Silaturrahim Akbar X71 Desember 2026</title>
+<title>Laporan Keuangan Silaturahmi X71 Desember 2026</title>
 <style>
   :root {
     --bg: #f4f6f9;
@@ -91,52 +91,6 @@
 
   /* ===== CONTAINER ===== */
   .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
-
-  /* ===== LOGIN ===== */
-  .login-screen {
-    min-height: 100vh;
-    display: flex; align-items: center; justify-content: center;
-    padding: 24px;
-  }
-  .login-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-lg);
-    padding: 32px;
-    width: 100%;
-    max-width: 400px;
-  }
-  .login-card h2 {
-    font-size: 20px; font-weight: 700;
-    margin-bottom: 8px;
-    display: flex; align-items: center; gap: 10px;
-  }
-  .login-card p {
-    font-size: 13px; color: var(--text-muted);
-    margin-bottom: 20px;
-  }
-  .login-card input[type="password"] {
-    width: 100%;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    font-size: 14px;
-    font-family: inherit;
-    margin-bottom: 12px;
-  }
-  .login-card input[type="password"]:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-  }
-  .login-card .btn-primary { width: 100%; justify-content: center; padding: 12px 14px; }
-  .login-error {
-    color: var(--expense);
-    font-size: 12px;
-    margin-top: 10px;
-    min-height: 16px;
-  }
 
   /* ===== PERIOD SELECTOR ===== */
   .period-bar {
@@ -391,9 +345,8 @@
 </head>
 <body>
 
-
-<!-- ===== DASHBOARD (hidden until login) ===== -->
-<div id="appRoot" style="display:none;">
+<!-- ===== DASHBOARD ===== -->
+<div id="appRoot">
 
   <!-- HEADER -->
   <header class="header">
@@ -401,14 +354,13 @@
       <div class="brand">
         <div class="brand-icon">💼</div>
         <div>
-          <h1>SmartReport</h1>
+          <h1>Laporan Keuangan Silaturahmi X71 Desember 2026</h1>
           <small>Dashboard Keuangan</small>
         </div>
       </div>
       <div class="header-actions">
         <span class="badge-readonly">Mode Baca Saja</span>
         <button class="btn btn-sm" id="btnRefresh" title="Muat ulang data">🔄 Refresh</button>
-        <button class="btn btn-sm" id="btnLogout" title="Keluar">🚪 Keluar</button>
       </div>
     </div>
   </header>
@@ -519,7 +471,7 @@
   </main>
 
   <footer class="footer">
-    SmartReport — Dashboard Keuangan · Mode Baca Saja
+    Laporan Keuangan Silaturahmi X71 Desember 2026 · Mode Baca Saja
   </footer>
 
 </div>
@@ -536,11 +488,8 @@
     period: 'all',
     data: null,
     search: '',
-    categoryFilter: '',
-    password: ''
+    categoryFilter: ''
   };
-
-  var SESSION_KEY = 'smartreport_password';
 
   // ===== DOM HELPERS =====
   function $(id) { return document.getElementById(id); }
@@ -584,51 +533,13 @@
     $('loadingOverlay').classList.toggle('active', !!on);
   }
 
-  // ===== LOGIN / LOGOUT =====
-  function showLogin(errorMsg) {
-    $('loginScreen').style.display = 'flex';
-    $('appRoot').style.display = 'none';
-    $('loginError').textContent = errorMsg || '';
-    $('loginPassword').value = '';
-    $('loginPassword').focus();
-  }
-
-  function showApp() {
-    $('loginScreen').style.display = 'none';
-    $('appRoot').style.display = 'block';
-  }
-
-  function savePassword(pw) {
-    state.password = pw;
-    try { sessionStorage.setItem(SESSION_KEY, pw); } catch (e) {}
-  }
-
-  function loadPassword() {
-    try { return sessionStorage.getItem(SESSION_KEY) || ''; } catch (e) { return ''; }
-  }
-
-  function clearPassword() {
-    state.password = '';
-    try { sessionStorage.removeItem(SESSION_KEY); } catch (e) {}
-  }
-
-  function handleAuthFailure() {
-    clearPassword();
-    showLogin('Password salah atau sesi berakhir. Silakan masuk lagi.');
-  }
-
   // ===== FETCH DATA (via Netlify Function) =====
   function loadData(period) {
-    if (!state.password) {
-      showLogin();
-      return;
-    }
     setLoading(true);
     var url = '/.netlify/functions/data?period=' + encodeURIComponent(period || state.period);
     fetch(url, {
       method: 'GET',
       headers: {
-        'x-dashboard-password': state.password,
         'Accept': 'application/json'
       },
       cache: 'no-store'
@@ -640,10 +551,6 @@
     })
     .then(function(result) {
       setLoading(false);
-      if (result.status === 401) {
-        handleAuthFailure();
-        return;
-      }
       if (!result.body || result.body.ok !== true) {
         var msg = (result.body && (result.body.message || result.body.error)) || 'Gagal memuat data.';
         showToast('Gagal memuat data: ' + msg, 'error');
@@ -979,7 +886,7 @@
       ].join(','));
     });
     var today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    downloadBlob(lines.join('\n'), 'smartreport_' + today + '.csv', 'text/csv;charset=utf-8');
+    downloadBlob(lines.join('\n'), 'silaturahmi_x71_' + today + '.csv', 'text/csv;charset=utf-8');
     showToast('CSV berhasil diunduh.', 'success');
   }
 
@@ -1002,30 +909,12 @@
       })
     };
     var today = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    downloadBlob(JSON.stringify(payload, null, 2), 'smartreport_' + today + '.json', 'application/json');
+    downloadBlob(JSON.stringify(payload, null, 2), 'silaturahmi_x71_' + today + '.json', 'application/json');
     showToast('JSON berhasil diunduh.', 'success');
   }
 
   // ===== EVENT LISTENERS =====
   function bindEvents() {
-    // Login form
-    $('loginForm').addEventListener('submit', function(ev) {
-      ev.preventDefault();
-      var pw = $('loginPassword').value;
-      if (!pw) return;
-      savePassword(pw);
-      $('loginError').textContent = '';
-      showApp();
-      loadData('all');
-    });
-
-    // Logout
-    $('btnLogout').addEventListener('click', function() {
-      clearPassword();
-      state.data = null;
-      showLogin();
-    });
-
     // Period buttons
     document.querySelectorAll('.period-btn').forEach(function(btn) {
       btn.addEventListener('click', function() {
@@ -1063,14 +952,7 @@
   // ===== INIT =====
   function init() {
     bindEvents();
-    var saved = loadPassword();
-    if (saved) {
-      state.password = saved;
-      showApp();
-      loadData('all');
-    } else {
-      showLogin();
-    }
+    loadData('all');
   }
 
   if (document.readyState === 'loading') {
